@@ -112,8 +112,38 @@ Why these values:
 - Use the least permission that works. Avoid `chmod 777`.
 - "Permission denied" usually means: check the owner, the group, and the permission bits.
 
-## Mistakes and notes
-- one time I forgot to change permission and got message "Permission denied" but then I used chmod command and now "Permission denied" errors stop being scary.
+##  Mistakes and notes
+
+### Mistake: “Permission denied.”  When running a script
+
+I created deploy.sh and tried to run it:
+
+```bash
+./deploy.sh
+bash: ./deploy.sh: Permission denied
+```
+
+**Cause:** The file had no execute permission. `ls -l` showed `-rw-r—r--`, with no `x` anywhere.
+
+**How I debugged it:**
+
+```bash
+Ls -l            <img width="1088" height="1010" alt="Screenshot 2026-11-27 105150" src="https://github.com/user-attachments/assets/f00c501e-9ec0-4e2d-b1b6-dc717ec3f28f" />
+     # check permission
+whoami                # confirm user
+chmod 755 deploy.sh   # owner: rwx, user and other: r-x
+./deploy.sh           # works
+```
+
+**Why not `chmod 777` works**
+That fixes almost everything but It comes with huge cost, on real server any user or process can change your script and that’s not ideal.
+
+**my rule for “Permission denied.”: **
+1.	Check the permission with `ls -l`
+2.	Check who am I with `whoami`
+3.	Check owner and group and fix it with `chown` and `chgrp` only when needed
+4.	Check permissions with the smallest set that works.
 
 ## Glimpse of my Lab work
-<img width="1088" height="1010" alt="Screenshot 2026-11-27 105150" src="https://github.com/user-attachments/assets/563f42b4-317a-4cac-a85b-ff2b632a9540" />
+<img width="1781" height="998" alt="Screenshot 2026-12-02 102843" src="https://github.com/user-attachments/assets/68ba556a-b63e-4856-b17e-d5b49faffec4" />
+
